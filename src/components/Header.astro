@@ -1,51 +1,45 @@
 ---
+import Reel from './Reel.astro';
 ---
-<header class="pt-6 pb-0" style="font-family: 'Cormorant Garamond', serif;">
-<div class="flex flex-col items-center md:flex-row md:items-end md:justify-between lg:px-[160px] pt-4">
-  <div class="text-center md:text-left">
-    <a href="/" class="block text-white no-underline">
-      <h1 class="tracking-[0.35em] text-[36px] lg:text-6xl leading-none">Charlie Liao</h1>
-    </a>
-    <p class="mt-4 lg:ml-1.5 text:sm lg:text-xl tracking-wide text-left">
-      Videographer | Video Editor | Sports | E-learning
-    </p>
-  </div>
-    <!-- Desktop nav only -->
-    <nav class="hidden md:flex items-center gap-8">
-      <a href="#top" data-nav="home" aria-current="true"
-        class="nav-link tracking-widest text-sm lg:text-2xl">Home</a>
+<header class="hero pt-6 pb-0">
 
-      <a href="#about" data-nav="about"
-        class="nav-link tracking-widest text-sm lg:text-2xl">About Me</a>
-
-      <a href="#pastwork" data-nav="pastwork"
-        class="nav-link tracking-widest text-sm lg:text-2xl">Past Work</a>
-
-      <a href="#contact"
-        class="px-6 py-2 rounded-full text-sm lg:text-2xl tracking-widest"
-        style="background-color: var(--color-orange); color: white;">
-        Contact
+  <!-- Name + tagline -->
+  <div class="hero-intro flex flex-col items-center pt-4">
+    <div class="text-center lg:text-left">
+      <a href="/" class="block text-white no-underline">
+        <h1 class="hero-name tracking-[0.35em] text-[36px] leading-none">
+          <span class="lg:block">Charlie</span> <span class="lg:block">Liao</span>
+        </h1>
       </a>
-    </nav>
-</div>
-
-<!-- Desktop: 1px orange line -->
-<div class="hidden md:block mt-4 px-[160px]">
-  <div class="h-[1px] w-full" style="background-color: var(--color-orange);"></div>
-</div>
-
-<!-- Mobile: full width orange bar, whole thing is the button -->
-<div class="md:hidden mt-4">
-  <button id="hamburger"
-    class="flex items-center justify-center h-[45px] w-full cursor-pointer"
-    style="background-color: var(--color-orange);">
-    <div class="flex flex-col gap-[5px]">
-      <span class="block w-6 h-[1.5px] bg-white"></span>
-      <span class="block w-6 h-[1.5px] bg-white"></span>
-      <span class="block w-6 h-[1.5px] bg-white"></span>
+      <p class="hero-tagline mt-4 tracking-wide text-left">
+        Videographer, based in London &amp; Taipei
+      </p>
     </div>
-  </button>
-</div>
+  </div>
+
+  <!-- Mobile: full width orange bar, whole thing is the button -->
+  <div class="lg:hidden mt-4">
+    <button id="hamburger"
+      aria-label="Open menu"
+      class="flex items-center justify-center h-[45px] w-full cursor-pointer"
+      style="background-color: var(--color-deep-orange);">
+      <div class="flex flex-col gap-[5px]">
+        <span class="block w-6 h-[1.5px] bg-white"></span>
+        <span class="block w-6 h-[1.5px] bg-white"></span>
+        <span class="block w-6 h-[1.5px] bg-white"></span>
+      </div>
+    </button>
+  </div>
+
+  <Reel />
+
+  <!-- Desktop nav only -->
+  <nav class="hero-nav hidden lg:flex flex-col items-center">
+    <a href="#pastwork" data-nav="pastwork" class="nav-link">Past Work</a>
+    <a href="#about" data-nav="about" class="nav-link">About Me</a>
+    <a href="#service" data-nav="service" class="nav-link">Service</a>
+    <a href="#contact" class="hero-contact">Contact</a>
+  </nav>
 
 <!-- Full page overlay -->
 <div id="mobile-overlay"
@@ -53,14 +47,16 @@
    style="background-color: rgba(255, 150, 29, 1);">
 
   <button id="close-menu"
+    aria-label="Close menu"
     class="absolute top-6 right-6 text-white text-3xl leading-none cursor-pointer">
     ✕
   </button>
 
   <nav class="flex flex-col items-center gap-8">
     <a href="#top" data-nav="home" aria-current="true" class="mobile-link text-white text-2xl tracking-widest">Home</a>
-    <a href="#about" data-nav="about" class="mobile-link text-white text-2xl tracking-widest">About Me</a>
     <a href="#pastwork" data-nav="pastwork" class="mobile-link text-white text-2xl tracking-widest">Past Work</a>
+    <a href="#about" data-nav="about" class="mobile-link text-white text-2xl tracking-widest">About Me</a>
+    <a href="#service" data-nav="service" class="mobile-link text-white text-2xl tracking-widest">Service</a>
     <a href="#contact" data-nav="contact" class="mobile-link text-white text-2xl tracking-widest">Contact</a>
   </nav>
 </div>
@@ -104,12 +100,11 @@
     });
   }, { rootMargin: '-40% 0px -55% 0px' });
 
-  document.querySelectorAll('main section[id]').forEach(section => observer.observe(section));
+  document.querySelectorAll('section[id]').forEach(section => observer.observe(section));
 </script>
 
 <style>
   .nav-link[aria-current] {
-    color: var(--color-orange);
     text-decoration: underline;
     text-underline-offset: 6px;
   }
@@ -118,6 +113,62 @@
     text-decoration: underline;
     text-underline-offset: 4px;
     color: #001924;
+  }
+
+  /* Phone: same orange hero and cream bold name as desktop, stacked */
+  .hero {
+    background-color: var(--color-orange);
+  }
+
+  .hero-name {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--color-cream);
+  }
+
+  /* Desktop: Figma Frame 1 — name | reel | nav, on orange, one screen tall */
+  @media (min-width: 1024px) {
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr calc(881 * var(--u)) 1fr;
+      column-gap: calc(42 * var(--u));
+      align-items: center;
+      min-height: 100svh;
+      padding: 0;
+      background-color: var(--color-orange);
+    }
+
+    .hero-intro {
+      align-items: flex-start;
+      padding: 0 0 0 calc(98 * var(--u));
+    }
+
+    .hero-name {
+      font-size: calc(64 * var(--u));
+      font-weight: 700;
+      line-height: normal;
+      color: var(--color-cream);
+    }
+
+    .hero-tagline {
+      margin-top: calc(41 * var(--u));
+      font-size: var(--fs-body);
+      line-height: normal;
+      letter-spacing: normal;
+    }
+
+    .hero-nav {
+      gap: calc(79 * var(--u));
+      font-size: var(--fs-title);
+      line-height: normal;
+    }
+
+    .hero-contact {
+      padding: calc(8 * var(--u)) calc(30 * var(--u));
+      border-radius: calc(20 * var(--u));
+      background-color: var(--color-deep-orange);
+      color: #ffffff;
+    }
   }
 </style>
 

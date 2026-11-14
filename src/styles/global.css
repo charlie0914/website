@@ -1,8 +1,13 @@
 @import "tailwindcss";
 @source "../src";
 
-
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@200;400;500;600&display=swap');
+@font-face {
+  font-family: 'TASA Orbiter';
+  src: url('/fonts/TASAOrbiter-VariableFont_wght.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
 
 @theme {
   --breakpoint-lg: 1024px;
@@ -11,13 +16,50 @@
 :root {
   --color-bg: #001924;
   --color-orange: rgba(255, 150, 29, 0.8);
+  --color-deep-orange: #a54a00;
+  --color-cream: #f1f1e6;
+  /* 1px of the 1920px-wide Figma desktop frame, scaled to the viewport */
+  --u: min(calc(100vw / 1920), 1px);
+
+  /* One type scale and spacing set for every section */
+  --fs-display: 28px;
+  --fs-title: 20px;
+  --fs-label: 16px;
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --gutter: 24px;
+  --section-y: 56px;
+  --stack: 32px; /* section title → section content */
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --fs-display: calc(64 * var(--u));
+    --fs-title: max(18px, calc(32 * var(--u)));
+    --fs-label: max(15px, calc(24 * var(--u)));
+    --fs-body: max(16px, calc(20 * var(--u)));
+    --fs-small: max(14px, calc(16 * var(--u)));
+    --gutter: calc(160 * var(--u));
+    --section-y: calc(120 * var(--u));
+    --stack: calc(80 * var(--u));
+    /* Two-column sections start their second column at Figma x = 1040 */
+    --col-left: calc(880 * var(--u));
+  }
 }
 
 html {
-  font-family: 'Inter', sans-serif;
+  font-family: 'TASA Orbiter', sans-serif;
   background-color: var(--color-bg);
   color: #ffffff;
   -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-size: var(--fs-body);
+}
+
+.section {
+  padding: var(--section-y) var(--gutter);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -29,6 +71,15 @@ a {
   transition: opacity 0.2s ease;
 }
 a:hover { opacity: 0.7; }
+
+/* Big spaced-out section headings (Figma: TASA Orbiter Bold 64, 0.35em tracking) */
+.display-title {
+  font-weight: 700;
+  font-size: var(--fs-display);
+  line-height: normal;
+  letter-spacing: 0.35em;
+  color: var(--color-cream);
+}
 
 .orb {
   position: fixed;

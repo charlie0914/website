@@ -1,10 +1,10 @@
 ---
 ---
 
-<section id="home" class="flex flex-col items-center justify-center py-32 mx-6">
+<section id="home" class="reel relative flex flex-col items-center justify-center py-12 mx-6 lg:py-0 lg:mx-0">
 
   <!-- Video embed -->
-  <div class="w-full max-w-4xl aspect-video rounded-2xl overflow-hidden border border-white/20">
+  <div class="reel-frame w-full max-w-4xl aspect-video rounded-2xl overflow-hidden border border-white/20">
     <iframe
       class="w-full h-full"
       src="https://player.vimeo.com/video/1195556885?badge=0&autoplay=0&muted=0&player_id=0&app_id=58479"
@@ -14,6 +14,31 @@
   </div>
 
   <!-- Label -->
-  <p class="mt-6 tracking-widest text-center text-2xl">Reels 2026</p>
+  <p class="reel-label mt-6 tracking-widest text-center">Reels 2026</p>
 
 </section>
+
+<style>
+  .reel-label {
+    font-size: var(--fs-title);
+  }
+
+  /* Desktop: sized to Figma Frame 1, label hangs below so the video stays centered */
+  @media (min-width: 1024px) {
+    .reel-frame {
+      max-width: none;
+      border-color: #ffffff;
+      border-radius: calc(20 * var(--u));
+    }
+
+    .reel-label {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: calc(76 * var(--u));
+      line-height: normal;
+      letter-spacing: normal;
+    }
+  }
+</style>

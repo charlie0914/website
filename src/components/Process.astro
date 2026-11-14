@@ -1,0 +1,145 @@
+---
+// Figma "How everything work" band, drawn as a plain line-and-arrow pipeline
+const steps = [
+  { label: 'Deposit / Contract' },
+  { label: 'Film Day' },
+  { label: 'Post Production', loop: 'Revision' },
+  { label: 'Final Product Delivery' },
+];
+---
+
+<section id="process" class="process section">
+  <h2 class="display-title">How everything works</h2>
+
+  <ol class="pipeline">
+    {steps.map((step, i) => (
+      <li class="pipeline-step">
+        <div class="pipeline-node">
+          <span>{step.label}</span>
+          {step.loop && (
+            <span class="pipeline-loop">
+              <!-- Two opposing arrows: back and forth until the edit is signed off -->
+              <svg class="loop-v" width="20" height="40" viewBox="0 0 20 40" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M6 2v35M2 33l4 4 4-4" />
+                <path d="M14 38V3M10 7l4-4 4 4" />
+              </svg>
+              <svg class="loop-h" width="40" height="20" viewBox="0 0 40 20" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M2 6h35M33 2l4 4-4 4" />
+                <path d="M38 14H3M7 10l-4 4 4 4" />
+              </svg>
+              <span>{step.loop}</span>
+            </span>
+          )}
+        </div>
+        {i < steps.length - 1 && <span class="pipeline-arrow" aria-hidden="true"></span>}
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .process {
+    --line: rgb(255 255 255 / 0.7);
+    background-color: var(--color-deep-orange);
+  }
+
+  /* Mobile: steps stacked, arrows pointing down */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--stack);
+    font-size: var(--fs-body);
+    line-height: 1.6;
+  }
+
+  .pipeline-step {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pipeline-node {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    white-space: nowrap;
+  }
+
+  .pipeline-loop {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--line);
+  }
+
+  .loop-v { display: none; }
+
+  /* Connector: a 1px line ending in an open chevron */
+  .pipeline-arrow {
+    position: relative;
+    width: 1px;
+    height: 32px;
+    margin: 10px 0 10px 8px;
+    background-color: var(--line);
+  }
+
+  .pipeline-arrow::after {
+    content: '';
+    position: absolute;
+    bottom: 1px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  /* Desktop: one row, arrows stretch between steps, Revision hangs under Post Production */
+  @media (min-width: 1024px) {
+    .pipeline {
+      flex-direction: row;
+    }
+
+    .pipeline-step {
+      flex-direction: row;
+      flex: 1;
+    }
+
+    .pipeline-step:last-child {
+      flex: none;
+    }
+
+    .pipeline-node {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .pipeline-loop {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .loop-v { display: block; }
+    .loop-h { display: none; }
+
+    .pipeline-arrow {
+      flex: 1;
+      width: auto;
+      height: 1px;
+      margin: 0.8em calc(32 * var(--u)) 0;
+    }
+
+    .pipeline-arrow::after {
+      top: 50%;
+      right: 1px;
+      bottom: auto;
+      left: auto;
+      border-top: 1px solid var(--line);
+      border-bottom: 0;
+      transform: translateY(-50%) rotate(45deg);
+    }
+  }
+</style>

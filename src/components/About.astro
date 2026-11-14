@@ -1,16 +1,39 @@
 ---
 ---
 
-<section id="about" class="px-6 lg:px-[160px] py-10">
-  <div class="flex flex-col md:flex-row gap-10 items-center lg:px-6">
+<section id="about" class="about section">
+  <h2 class="display-title">Hi, I'm Charlie</h2>
 
-    <img src="/images/pfp/pfp.jpg" alt="Charlie Liao" class="w-full md:w-[320px] shrink-0 aspect-[3/4] object-cover rounded-xl" />
-
-    <div class="flex flex-col gap-4 p-4 text-white/80 text-lg lg:text-xl leading-relaxed">
-      <p>hi Im charlie, videographer and editor with experience across sports content, e-learning production, and game development.</p>
-      <p>I work from lighting, audio, to final product, and when im off the camera, i make coffee, sending memes to my friends, and touch some grass.</p>
-      <p>feel free to send me a line at charlieliao99@gmail.com</p>
-    </div>
-
+  <div class="about-text">
+    <p>hi Im charlie, videographer and editor with experience across sports content, e-learning production, and game development.</p>
+    <p>I work from lighting, audio, to final product, and when im off the camera, i make coffee, sending memes to my friends, and touch some grass.</p>
+    <p>feel free to send me a line at charlieliao99@gmail.com</p>
   </div>
 </section>
+
+<style>
+  .about-text {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: var(--stack);
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  /* Desktop: title left, text in the second column, one title-height down like every other section */
+  @media (min-width: 1024px) {
+    .about {
+      display: grid;
+      grid-template-columns: var(--col-left) 1fr;
+      row-gap: var(--stack);
+    }
+
+    .about-text {
+      grid-column: 2;
+      grid-row: 2;
+      margin-top: 0;
+    }
+  }
+</style>

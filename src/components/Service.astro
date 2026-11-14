@@ -1,0 +1,75 @@
+---
+// Copy from the Figma "Video Service" band
+const services = [
+  { title: 'Long Format Content', text: 'Podcasts, interviews, YouTube videos and online courses and others.' },
+  { title: 'Social Media Reels', text: 'Vertical edits made to boost your visibility and brand identity on Instagram, TikTok and YouTube Shorts.' },
+  { title: 'Event Documents', text: 'From sports to conference, I document the moments, people and energy of your event so it lives on after the day ends.' },
+  { title: 'Branding Video', text: 'A cinematic video that tells your story and shows people what your brand stands for, best suitable for main website or advertisement.' },
+];
+---
+
+<section id="service" class="service section">
+  <h2 class="display-title">Video Service</h2>
+
+  <div class="service-grid">
+    {services.map(service => (
+      <div class="service-card">
+        <p class="service-name">{service.title}</p>
+        <p class="service-text">{service.text}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .service {
+    background-color: var(--color-orange);
+  }
+
+  /* Cards bleed past the gutter by their padding so their text lines up with the title */
+  .service-grid {
+    display: grid;
+    gap: 8px;
+    margin: var(--stack) -16px 0;
+  }
+
+  .service-card {
+    padding: 16px;
+    transition: background-color 0.2s ease;
+  }
+
+  .service-card:hover {
+    background-color: var(--color-deep-orange);
+  }
+
+  .service-name {
+    font-size: var(--fs-title);
+    line-height: normal;
+  }
+
+  .service-text {
+    margin-top: 12px;
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  /* Desktop: 2 × 2 grid of 770 × 179 cards; the right column starts where the About text does */
+  @media (min-width: 1024px) {
+    .service-grid {
+      grid-template-columns: var(--col-left) 1fr;
+      gap: calc(56 * var(--u)) 0;
+      margin-inline: calc(-25 * var(--u));
+    }
+
+    .service-card {
+      max-width: calc(770 * var(--u));
+      min-height: calc(179 * var(--u));
+      padding: calc(25 * var(--u));
+    }
+
+    .service-text {
+      margin-top: calc(28 * var(--u));
+    }
+  }
+</style>
