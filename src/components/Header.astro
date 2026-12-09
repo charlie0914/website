@@ -5,7 +5,8 @@ import Reel from './Reel.astro';
 
   <!-- Name + tagline -->
   <div class="hero-intro flex flex-col items-center pt-4">
-    <div class="text-center lg:text-left">
+    <!-- lg:w-min: the column is as wide as the name; the tagline wraps under it -->
+    <div class="text-center lg:text-left lg:w-min">
       <a href="/" class="block text-white no-underline">
         <h1 class="hero-name tracking-[0.35em] text-[36px] leading-none">
           <span class="lg:block">Charlie</span> <span class="lg:block">Liao</span>
@@ -126,12 +127,15 @@ import Reel from './Reel.astro';
     color: var(--color-cream);
   }
 
-  /* Desktop: Figma Frame 1 — name | reel | nav, on orange, one screen tall */
+  /* Desktop: name | carousel | nav, on orange, one screen tall.
+     Both side columns are the same width (just fits the name: 56 padding + ~379 for
+     "Charlie" at 64 with 0.35em tracking), so the carousel sits dead centre. */
   @media (min-width: 1024px) {
     .hero {
+      --side: calc(440 * var(--u));
       display: grid;
-      grid-template-columns: 1fr calc(881 * var(--u)) 1fr;
-      column-gap: calc(42 * var(--u));
+      grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+      column-gap: calc(48 * var(--u));
       align-items: center;
       min-height: 100svh;
       padding: 0;
@@ -140,7 +144,7 @@ import Reel from './Reel.astro';
 
     .hero-intro {
       align-items: flex-start;
-      padding: 0 0 0 calc(98 * var(--u));
+      padding: 0 0 0 calc(56 * var(--u));
     }
 
     .hero-name {

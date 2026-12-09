@@ -1,44 +1,520 @@
 ---
+// Hero carousel, one job at a time. The arrows step between jobs; the frame, its swipe
+// and the thumbnail gallery underneath only ever show the current job's screenshots.
+// The showreel is job 1 — its still plays the Vimeo reel in place when clicked.
+// Images live in public/images/hero/{full,thumb}/<name>.jpg
+// `work` is the company name exactly as written in PastWork.astro — "View project" opens that job.
+// Placeholder for a screenshot that isn't ready yet: shows a "coming soon" frame
+const TBD = 'tbd';
+
+type Job = {
+  title: string;
+  sub: string;
+  shots: string[];
+  reel?: string; // Vimeo id: the first shot becomes a play button for the reel
+  work?: string;
+};
+
+const jobs: Job[] = [
+  { title: 'Reels 2026', sub: 'Showreel', reel: '1195556885', shots: ['lms-1'] },
+  {
+    title: 'LikeMikeSports', sub: 'Videographer / Video Editor', work: 'LikeMikeSports',
+    shots: ['lms-1', 'lms-2', 'lms-3', 'lms-4', 'lms-5', 'lms-6'],
+  },
+  {
+    title: 'Shokudo Underworld', sub: '3D Artist — Miluku Inc', work: 'Miluku Inc',
+    shots: ['game-1', 'game-2', 'game-3', 'game-5', 'game-6', 'game-4', 'game-e3', 'game-e4'],
+  },
+  {
+    title: 'NTU LTTC', sub: 'Bilingual online courses', work: 'NTU Language Training & Testing Center',
+    shots: ['lttc-eng1', 'lttc-eng2', 'lttc-jp1', 'lttc-jp2'],
+  },
+  {
+    // Screenshots TBD: replace each TBD with a file name once they're in public/images/hero/
+    title: 'Designuniverse.tw', sub: 'Video Editor — social reels & online courses', work: 'Designuniverse.tw',
+    shots: [TBD, TBD, TBD],
+  },
+];
+
+const full = (shot: string) => `/images/hero/full/${shot}.jpg`;
+const thumb = (shot: string) => `/images/hero/thumb/${shot}.jpg`;
 ---
 
-<section id="home" class="reel relative flex flex-col items-center justify-center py-12 mx-6 lg:py-0 lg:mx-0">
+<section id="home" class="reel relative mx-4 py-10 lg:mx-0"
+  data-carousel aria-roledescription="carousel" aria-label="Showreel and selected work">
 
-  <!-- Video embed -->
-  <div class="reel-frame w-full max-w-4xl aspect-video rounded-2xl overflow-hidden border border-white/20">
-    <iframe
-      class="w-full h-full"
-      src="https://player.vimeo.com/video/1195556885?badge=0&autoplay=0&muted=0&player_id=0&app_id=58479"
-      allow="fullscreen"
-      allowfullscreen>
-    </iframe>
+  <!-- One swipeable track per job; only the current job's track is shown -->
+  {jobs.map((job, j) => (
+    <div class="reel-job" data-job={j} hidden={j !== 0}>
+      <div class="reel-track" tabindex="0" aria-label={`${job.title} screenshots`}>
+        {job.shots.map((shot, n) => (
+          <div class="reel-slide" role="group" aria-roledescription="slide"
+            aria-label={`${n + 1} of ${job.shots.length}`}>
+            <div class="reel-frame">
+              {job.reel && n === 0 ? (
+                <button type="button" class="reel-poster" data-vimeo={job.reel} aria-label={`Play ${job.title}`}>
+                  <img src={full(shot)} alt="" fetchpriority="high" />
+                  <span class="reel-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+                  </span>
+                </button>
+              ) : shot === TBD ? (
+                <div class="reel-tbd" role="img" aria-label={`${job.title} — screenshot coming soon`}>
+                  <span class="reel-tbd-title">{job.title}</span>
+                  <span class="reel-tbd-note">Screenshot coming soon</span>
+                </div>
+              ) : (
+                // First shot of every job loads up front so switching jobs never shows an empty frame
+                <img src={full(shot)} alt={`${job.title} — screenshot ${n + 1}`} loading={n === 0 ? 'eager' : 'lazy'} />
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Picture arrows on the frame: step through this job's screenshots -->
+      {job.shots.length > 1 && (<>
+        <button type="button" class="reel-shot reel-shot--prev" data-shot="-1" aria-label="Previous picture" disabled>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="reel-shot reel-shot--next" data-shot="1" aria-label="Next picture">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </>)}
+    </div>
+  ))}
+
+  <div class="reel-below">
+    <div class="reel-bar">
+      <button type="button" class="reel-arrow" data-step="-1" aria-label="Previous job">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+
+      <div class="reel-captions" aria-live="polite">
+        {jobs.map((job, j) => (
+          <div class="reel-caption" data-job={j} hidden={j !== 0}>
+            <p class="reel-label">
+              {job.title}
+              {job.shots.length > 1 && <span class="reel-count">1 / {job.shots.length}</span>}
+            </p>
+            <p class="reel-sub">
+              {job.sub}
+              {job.work && <> · <a href="#pastwork" data-work={job.work}>View project</a></>}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <button type="button" class="reel-arrow" data-step="1" aria-label="Next job">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <!-- Gallery: the current job's screenshots only. A one-shot job keeps the space, so nothing jumps. -->
+    <div class="reel-galleries">
+      {jobs.map((job, j) => (
+        <div class:list={['reel-thumbs', { 'reel-thumbs--empty': job.shots.length < 2 }]} data-job={j} hidden={j !== 0}>
+          {job.shots.map((shot, n) => (
+            <button type="button" class="reel-thumb"
+              aria-label={`${job.title} — screenshot ${n + 1}`}
+              aria-current={n === 0 ? 'true' : undefined}>
+              {shot === TBD
+                ? <span class="reel-thumb-tbd" aria-hidden="true"></span>
+                : <img src={thumb(shot)} alt="" loading="lazy" />}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
   </div>
-
-  <!-- Label -->
-  <p class="reel-label mt-6 tracking-widest text-center">Reels 2026</p>
-
 </section>
 
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(root => {
+    const jobs = Array.from(root.querySelectorAll<HTMLElement>('.reel-job'));
+    const captions = Array.from(root.querySelectorAll<HTMLElement>('.reel-caption'));
+    const galleries = Array.from(root.querySelectorAll<HTMLElement>('.reel-thumbs'));
+    const shot = jobs.map(() => 0); // current screenshot per job
+    let job = 0;
+
+    // Desktop: caption + gallery hang under the frame, with the same space reserved above,
+    // so the frame itself sits at the vertical centre (in line with the name and nav)
+    const below = root.querySelector<HTMLElement>('.reel-below')!;
+    new ResizeObserver(() => root.style.setProperty('--below-h', `${below.offsetHeight}px`)).observe(below);
+
+    // Leaving the reel stops it and puts its still back
+    function stop(el: HTMLElement) {
+      el.querySelectorAll('.reel-frame iframe').forEach(frame => frame.remove());
+      el.querySelectorAll<HTMLElement>('.reel-poster').forEach(poster => (poster.hidden = false));
+    }
+
+    // Within a job: which screenshot is showing → counter, thumbnail, neighbours preloaded
+    function setShot(j: number, n: number) {
+      const slides = jobs[j].querySelectorAll<HTMLElement>('.reel-slide');
+      slides.forEach((slide, i) => { if (i !== n) stop(slide); });
+      [n - 1, n + 1].forEach(i => slides[i]?.querySelector('img')?.setAttribute('loading', 'eager'));
+
+      shot[j] = n;
+      const prev = jobs[j].querySelector<HTMLButtonElement>('.reel-shot--prev');
+      const next = jobs[j].querySelector<HTMLButtonElement>('.reel-shot--next');
+      if (prev) prev.disabled = n === 0;
+      if (next) next.disabled = n === slides.length - 1;
+
+      const count = captions[j].querySelector('.reel-count');
+      if (count) count.textContent = `${n + 1} / ${slides.length}`;
+
+      const strip = galleries[j];
+      const thumbs = strip.querySelectorAll<HTMLElement>('.reel-thumb');
+      thumbs.forEach((t, i) => t.toggleAttribute('aria-current', i === n));
+      const t = thumbs[n];
+      if (t && strip.scrollWidth > strip.clientWidth) {
+        strip.scrollTo({ left: t.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
+      }
+    }
+
+    function showJob(j: number) {
+      j = (j + jobs.length) % jobs.length;
+      stop(jobs[job]);
+      job = j;
+      [jobs, captions, galleries].forEach(set => set.forEach((el, i) => (el.hidden = i !== j)));
+
+      // Every job opens on its first screenshot
+      const track = jobs[j].querySelector<HTMLElement>('.reel-track')!;
+      track.scrollLeft = 0;
+      galleries[j].scrollLeft = 0;
+      setShot(j, 0);
+    }
+
+    jobs.forEach((el, j) => {
+      const track = el.querySelector<HTMLElement>('.reel-track')!;
+      const slides = Array.from(track.querySelectorAll<HTMLElement>('.reel-slide'));
+
+      // Native swipe / trackpad / keys within the job; the slide mostly in view is current
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && j === job) setShot(j, slides.indexOf(entry.target as HTMLElement));
+        });
+      }, { root: track, threshold: 0.6 });
+      slides.forEach(slide => observer.observe(slide));
+
+      const goTo = (n: number) => track.scrollTo({ left: slides[n].offsetLeft, behavior: 'smooth' });
+      galleries[j].querySelectorAll<HTMLButtonElement>('.reel-thumb').forEach((t, n) =>
+        t.addEventListener('click', () => goTo(n)));
+      el.querySelectorAll<HTMLButtonElement>('.reel-shot').forEach(arrow =>
+        arrow.addEventListener('click', () => {
+          const n = shot[j] + Number(arrow.dataset.shot);
+          if (n >= 0 && n < slides.length) goTo(n);
+        }));
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('.reel-arrow').forEach(arrow =>
+      arrow.addEventListener('click', () => showJob(job + Number(arrow.dataset.step))));
+
+    // Showreel still → Vimeo player, only once clicked
+    root.querySelectorAll<HTMLButtonElement>('.reel-poster').forEach(poster => {
+      poster.addEventListener('click', () => {
+        const frame = document.createElement('iframe');
+        frame.src = `https://player.vimeo.com/video/${poster.dataset.vimeo}?autoplay=1&badge=0&app_id=58479`;
+        frame.title = poster.getAttribute('aria-label') ?? 'Showreel';
+        frame.allow = 'autoplay; fullscreen';
+        frame.allowFullscreen = true;
+        poster.hidden = true;
+        poster.after(frame);
+      });
+    });
+
+    // "View project" opens that job in Past Work (the link itself scrolls there)
+    root.querySelectorAll<HTMLElement>('[data-work]').forEach(link =>
+      link.addEventListener('click', () =>
+        window.dispatchEvent(new CustomEvent('pastwork:select', { detail: link.dataset.work }))));
+  });
+</script>
+
 <style>
-  .reel-label {
-    font-size: var(--fs-title);
+  .reel-job[hidden],
+  .reel-caption[hidden],
+  .reel-thumbs[hidden],
+  .reel-poster[hidden] { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reel-job:not([hidden]) { animation: reel-in 0.35s ease; }
   }
 
-  /* Desktop: sized to Figma Frame 1, label hangs below so the video stays centered */
+  @keyframes reel-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .reel-job { position: relative; }
+
+  /* Picture arrows: round buttons over the left / right edge of the frame */
+  .reel-shot {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    /* Deep orange (--color-deep-orange, #a54a00) at 60%, frosted so it still reads on bright shots */
+    background-color: rgb(165 74 0 / 0.6);
+    color: #ffffff;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .reel-shot--prev { left: 10px; }
+  .reel-shot--next { right: 10px; }
+
+  .reel-shot:hover {
+    background-color: var(--color-cream);
+    color: var(--color-deep-orange);
+  }
+
+  /* At either end the arrow fades out rather than leaving a dead button */
+  .reel-shot:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .reel-track {
+    position: relative; /* slides' offsetLeft is measured from here */
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .reel-track::-webkit-scrollbar,
+  .reel-thumbs::-webkit-scrollbar { display: none; }
+
+  .reel-track:focus-visible {
+    outline: 2px solid var(--color-cream);
+    outline-offset: 4px;
+    border-radius: 16px;
+  }
+
+  .reel-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+  }
+
+  .reel-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 14px;
+    background-color: var(--color-bg);
+  }
+
+  .reel-frame img,
+  .reel-poster {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The Vimeo player is created by script when the reel is played, so Astro's scoped
+     styles can't reach it — :global() lets this rule apply. It fills the whole frame. */
+  .reel-frame :global(iframe) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .reel-frame img { object-fit: cover; }
+
+  .reel-poster {
+    position: relative;
+    cursor: pointer;
+  }
+
+  /* Placeholder frame for screenshots that aren't ready yet */
+  .reel-tbd {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 100%;
+    background:
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 0.04) 0 14px, transparent 14px 28px),
+      var(--color-bg);
+    text-align: center;
+  }
+
+  .reel-tbd-title {
+    font-size: var(--fs-title);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--color-cream);
+  }
+
+  .reel-tbd-note {
+    font-size: var(--fs-small);
+    letter-spacing: 0.1em;
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  .reel-thumb-tbd {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background:
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 0.06) 0 6px, transparent 6px 12px),
+      var(--color-bg);
+  }
+
+  .reel-play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: var(--color-deep-orange);
+    color: #ffffff;
+    transition: transform 0.2s ease;
+  }
+
+  .reel-poster:hover .reel-play { transform: scale(1.08); }
+
+  .reel-bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .reel-arrow {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .reel-arrow:hover { opacity: 0.7; }
+
+  .reel-caption { text-align: center; }
+
+  .reel-label {
+    font-size: var(--fs-title);
+    letter-spacing: 0.1em;
+  }
+
+  .reel-count {
+    margin-left: 10px;
+    font-size: var(--fs-small);
+    letter-spacing: 0.05em;
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  .reel-sub {
+    margin-top: 4px;
+    font-size: var(--fs-small);
+    letter-spacing: 0.05em;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .reel-sub a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Gallery strip: 3.5 thumbs on a phone, 5 on desktop; more than that scrolls.
+     Fewer than that sit centred (auto margins, so a scrolling strip is never clipped). */
+  .reel-thumbs {
+    --thumb-gap: 8px;
+    --thumb-n: 3.5;
+    position: relative; /* thumbs' offsetLeft is measured from here */
+    display: flex;
+    gap: var(--thumb-gap);
+    margin-top: 14px;
+    padding: 3px; /* room for the active outline */
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .reel-thumbs--empty { visibility: hidden; }
+
+  .reel-thumb {
+    flex: 0 0 calc((100% - (var(--thumb-n) - 1) * var(--thumb-gap)) / var(--thumb-n));
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 8px;
+    opacity: 0.55;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .reel-thumb:first-child { margin-left: auto; }
+  .reel-thumb:last-child { margin-right: auto; }
+
+  .reel-thumb:hover { opacity: 0.85; }
+
+  .reel-thumb[aria-current] {
+    opacity: 1;
+    outline: 2px solid var(--color-cream);
+  }
+
+  .reel-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
   @media (min-width: 1024px) {
+    /* Equal space above and below the frame; caption + gallery sit in the bottom half of it */
+    .reel { padding-block: var(--below-h, 200px); }
+
+    .reel-below {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+
+    .reel-shot {
+      width: max(40px, calc(56 * var(--u)));
+      height: max(40px, calc(56 * var(--u)));
+    }
+
+    .reel-shot--prev { left: calc(20 * var(--u)); }
+    .reel-shot--next { right: calc(20 * var(--u)); }
+
+    .reel-track { gap: calc(40 * var(--u)); }
+
     .reel-frame {
-      max-width: none;
       border-color: #ffffff;
       border-radius: calc(20 * var(--u));
     }
 
-    .reel-label {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      margin-top: calc(76 * var(--u));
-      line-height: normal;
-      letter-spacing: normal;
+    .reel-bar { margin-top: calc(24 * var(--u)); }
+    .reel-label { letter-spacing: normal; }
+
+    .reel-thumbs {
+      --thumb-gap: calc(16 * var(--u));
+      --thumb-n: 5;
+      margin-top: calc(20 * var(--u));
     }
+
+    .reel-thumb { border-radius: calc(10 * var(--u)); }
   }
 </style>

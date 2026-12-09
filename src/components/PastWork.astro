@@ -237,6 +237,13 @@ const works: Work[] = [
 
   tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
 
+  // Hero carousel "View project" links name a company; open that job
+  window.addEventListener('pastwork:select', event => {
+    const company = (event as CustomEvent<string>).detail;
+    const index = tabs.findIndex(tab => tab.querySelector('.work-company')?.textContent === company);
+    if (index >= 0) select(index);
+  });
+
   // Phone arrows: step through the jobs, wrapping around at either end
   document.querySelectorAll<HTMLButtonElement>('.work-arrow').forEach(arrow => {
     arrow.addEventListener('click', () => {
