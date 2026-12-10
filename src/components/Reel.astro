@@ -1,7 +1,7 @@
 ---
 // Hero carousel, one job at a time. The arrows step between jobs; the frame, its swipe
 // and the thumbnail gallery underneath only ever show the current job's screenshots.
-// The showreel is job 1 — its still plays the Vimeo reel in place when clicked.
+// A job with `reel` set (none right now): its first still plays that Vimeo video in place when clicked.
 // Images live in public/images/hero/{full,thumb}/<name>.jpg
 // `work` is the company name exactly as written in PastWork.astro — "View project" opens that job.
 // Placeholder for a screenshot that isn't ready yet: shows a "coming soon" frame
@@ -9,17 +9,20 @@ const TBD = 'tbd';
 
 type Job = {
   title: string;
-  sub: string;
+  sub?: string; // line under the title; none: the line stays empty, so nothing jumps
   shots: string[];
   reel?: string; // Vimeo id: the first shot becomes a play button for the reel
   work?: string;
 };
 
 const jobs: Job[] = [
-  { title: 'Reels 2026', sub: 'Showreel', reel: '1195556885', shots: ['lms-1'] },
   {
-    title: 'LikeMikeSports', sub: 'Videographer / Video Editor', work: 'LikeMikeSports',
-    shots: ['lms-1', 'lms-2', 'lms-3', 'lms-4', 'lms-5', 'lms-6'],
+    title: 'LikeMikeSports', sub: 'Videographer', work: 'LikeMikeSports',
+    shots: ['lms-1', 'lms-2', 'lms-3', 'lms-4', 'lms-5', 'lms-6', 'lms-7', 'lms-8'],
+  },
+  {
+    title: 'Designuniversity.tw', sub: 'Videographer — social media, event, online courses', work: 'Designuniversity.tw',
+    shots: ['du-1', 'du-6', 'du-3', 'du-4', 'du-5', 'du-2', 'du-7', 'du-8'],
   },
   {
     title: 'Shokudo Underworld', sub: '3D Artist — Miluku Inc', work: 'Miluku Inc',
@@ -29,10 +32,6 @@ const jobs: Job[] = [
     title: 'NTU LTTC', sub: 'Bilingual online courses', work: 'NTU Language Training & Testing Center',
     shots: ['lttc-eng1', 'lttc-eng2', 'lttc-jp1', 'lttc-jp2'],
   },
-  {
-    title: 'Designuniverse.tw', sub: 'Video Editor — social reels & online courses', work: 'Designuniverse.tw',
-    shots: ['du-1', 'du-2', 'du-3', 'du-4', 'du-5', 'du-6'],
-  },
 ];
 
 const full = (shot: string) => `/images/hero/full/${shot}.jpg`;
@@ -40,7 +39,7 @@ const thumb = (shot: string) => `/images/hero/thumb/${shot}.jpg`;
 ---
 
 <section id="home" class="reel relative mx-4 py-10 lg:mx-0"
-  data-carousel aria-roledescription="carousel" aria-label="Showreel and selected work">
+  data-carousel aria-roledescription="carousel" aria-label="Selected work">
 
   <!-- One swipeable track per job; only the current job's track is shown -->
   {jobs.map((job, j) => (
@@ -64,7 +63,7 @@ const thumb = (shot: string) => `/images/hero/thumb/${shot}.jpg`;
                 </div>
               ) : (
                 // First shot of every job loads up front so switching jobs never shows an empty frame
-                <img src={full(shot)} alt={`${job.title} — screenshot ${n + 1}`} loading={n === 0 ? 'eager' : 'lazy'} />
+                <img src={full(shot)} alt={`${job.title} — screenshot ${n + 1}`} loading={n === 0 ? 'eager' : 'lazy'} fetchpriority={j === 0 && n === 0 ? 'high' : undefined} />
               )}
             </div>
           </div>
@@ -98,7 +97,8 @@ const thumb = (shot: string) => `/images/hero/thumb/${shot}.jpg`;
             </p>
             <p class="reel-sub">
               {job.sub}
-              {job.work && <> · <a href="#pastwork" data-work={job.work}>View project</a></>}
+              {job.work && <>{job.sub && ' · '}<a href="#pastwork" data-work={job.work}>View project</a></>}
+              {!job.sub && !job.work && <span aria-hidden="true">&nbsp;</span>}
             </p>
           </div>
         ))}

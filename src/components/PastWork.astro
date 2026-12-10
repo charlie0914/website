@@ -1,7 +1,7 @@
 ---
 type Media =
   | { type: 'youtube'; id: string }
-  | { type: 'image'; src: string; caption: string };
+  | { type: 'image'; src: string; caption?: string }; // no caption: photo shows without text under it
 
 type Work = {
   company: string;
@@ -11,6 +11,7 @@ type Work = {
   links: { label: string; href: string }[];
   media: Media[];
   instagram?: string[]; // Instagram handles, shown as live profile embeds
+  playlists?: { id: string; title: string }[]; // YouTube playlists (the list= id), one player per page
   placeholder?: boolean; // listed but not clickable, no detail panel
 };
 
@@ -21,20 +22,41 @@ const PER_PAGE = 4;
 const pages = (media: Media[]) =>
   Array.from({ length: Math.ceil(media.length / PER_PAGE) }, (_, p) => media.slice(p * PER_PAGE, (p + 1) * PER_PAGE));
 
+// One pager per job: each Instagram embed and each YouTube playlist gets a page of
+// its own, then the 2x2 media pages
+type Slide =
+  | { kind: 'ig'; handle: string }
+  | { kind: 'playlist'; id: string; title: string }
+  | { kind: 'grid'; items: Media[]; page: number };
+const slidesFor = (work: Work): Slide[] => [
+  ...(work.instagram ?? []).map((handle): Slide => ({ kind: 'ig', handle })),
+  ...(work.playlists ?? []).map(({ id, title }): Slide => ({ kind: 'playlist', id, title })),
+  ...pages(work.media).map((items, page): Slide => ({ kind: 'grid', items, page })),
+];
+
 // Order and labels follow the Past Work list in Figma
 const works: Work[] = [
   {
-    company: 'Designuniverse.tw',
-    role: 'Video Editor',
-    myRole: ['social media reels editor, online course editor'],
+    company: 'Designuniversity.tw',
+    role: 'Videographer',
+    myRole: ['Social media reels editor, Online course editor, Event videographer'],
     about: [],
-    links: [],
-    media: [],
-    instagram: ['designuniverse.tw', 'designuniversity.tw'],
+    links: [{ label: 'Online Courses', href: 'https://teachs.design-uv.com/' }],
+    media: [
+      { type: 'image', src: '/images/hero/full/du-1.jpg' },
+      { type: 'image', src: '/images/hero/full/du-6.jpg' },
+      { type: 'image', src: '/images/hero/full/du-3.jpg' },
+      { type: 'image', src: '/images/hero/full/du-4.jpg' },
+      { type: 'image', src: '/images/hero/full/du-5.jpg' },
+      { type: 'image', src: '/images/hero/full/du-2.jpg' },
+      { type: 'image', src: '/images/hero/full/du-7.jpg' },
+      { type: 'image', src: '/images/hero/full/du-8.jpg' },
+    ],
+    instagram: ['designuniversity.tw'],
   },
   {
     company: 'NTU Language Training & Testing Center',
-    role: 'Videographer/Video Editor',
+    role: 'Videographer',
     myRole: ['Online bilingual course video production'],
     about: [],
     links: [{ label: 'Link', href: 'https://www.lttc.ntu.edu.tw/' }],
@@ -48,7 +70,7 @@ const works: Work[] = [
   {
     company: 'Miluku Inc',
     role: '3D Artist',
-    myRole: ['Early environment, prototype scene, 3D object, animation in blender and unity'],
+    myRole: ['Early environment, Prototype scene, 3D object, Animation in Blender and Unity'],
     about: [],
     links: [{ label: 'Steam Link', href: 'https://store.steampowered.com/app/3050530/_/' }],
     media: [
@@ -64,8 +86,8 @@ const works: Work[] = [
   },
   {
     company: 'LikeMikeSports',
-    role: 'Videographer/Video Editor',
-    myRole: ['Videographer and editor'],
+    role: 'Videographer',
+    myRole: ['Videographer and Editor'],
     about: [],
     links: [
       { label: 'YouTube', href: 'https://www.youtube.com/@LIKEMIKESports/featured' },
@@ -87,6 +109,8 @@ const works: Work[] = [
     media: [],
   },
 ];
+
+const slides = works.map(slidesFor);
 ---
 
 <section id="pastwork" class="pastwork">
@@ -124,44 +148,41 @@ const works: Work[] = [
 
         <div id={`work-panel-${i}`} class:list={['work-panel', { 'is-open': i === 0 }]}>
 
-          <!-- Media: 2x2 grid, one page at a time -->
-          {work.media.length > 0 && (
+          <!-- Media, one page at a time: each Instagram profile embed (header + latest
+               posts) and each YouTube playlist player on its own page, then photos /
+               videos as a 2x2 grid per page -->
+          {slides[i].length > 0 && (
             <div class="work-slider" data-slider>
-              {pages(work.media).map((page, p) => (
-                <div class="work-slide work-grid" hidden={p !== 0}>
-                  {page.map((m, j) => (
+              {slides[i].map((slide, s) => slide.kind === 'ig' ? (
+                <div class:list={['work-slide', 'work-ig-item', { 'is-shown': s === 0 }]}>
+                  <iframe
+                    data-src={`https://www.instagram.com/${slide.handle}/embed/`}
+                    title={`@${slide.handle} on Instagram`}></iframe>
+                </div>
+              ) : slide.kind === 'playlist' ? (
+                <div class:list={['work-slide', 'work-playlist', { 'is-shown': s === 0 }]}>
+                  <div class="work-frame">
+                    <iframe
+                      data-src={`https://www.youtube.com/embed/videoseries?list=${slide.id}`}
+                      title={`${work.company}: ${slide.title} (YouTube playlist)`}
+                      allow="fullscreen" allowfullscreen></iframe>
+                  </div>
+                </div>
+              ) : (
+                <div class:list={['work-slide', 'work-grid', { 'is-shown': s === 0 }]}>
+                  {slide.items.map((m, j) => (
                     <figure class="work-cell">
                       <div class="work-frame">
                         {m.type === 'youtube'
-                          ? <iframe data-src={`https://www.youtube.com/embed/${m.id}`} title={`${work.company} video ${p * PER_PAGE + j + 1}`} allow="fullscreen" allowfullscreen></iframe>
-                          : <img src={m.src} alt={m.caption} loading="lazy" />}
+                          ? <iframe data-src={`https://www.youtube.com/embed/${m.id}`} title={`${work.company} video ${slide.page * PER_PAGE + j + 1}`} allow="fullscreen" allowfullscreen></iframe>
+                          : <img src={m.src} alt={m.caption ?? `${work.company} photo ${slide.page * PER_PAGE + j + 1}`} loading="lazy" />}
                       </div>
-                      {m.type === 'image' && <figcaption class="work-caption">{m.caption}</figcaption>}
+                      {m.type === 'image' && m.caption && <figcaption class="work-caption">{m.caption}</figcaption>}
                     </figure>
                   ))}
                 </div>
               ))}
-              {work.media.length > PER_PAGE && (
-                <div class="work-controls">
-                  <button type="button" class="work-prev">← prev</button>
-                  <span class="work-count"></span>
-                  <button type="button" class="work-next">next →</button>
-                </div>
-              )}
-            </div>
-          )}
-
-          <!-- Instagram: live profile embeds (header + latest posts) -->
-          {work.instagram && work.instagram.length > 0 && (
-            <div class="work-slider work-ig" data-slider>
-              {work.instagram.map((handle, j) => (
-                <div class="work-slide work-ig-item" hidden={j !== 0}>
-                  <iframe
-                    data-src={`https://www.instagram.com/${handle}/embed/`}
-                    title={`@${handle} on Instagram`}></iframe>
-                </div>
-              ))}
-              {work.instagram.length > 1 && (
+              {slides[i].length > 1 && (
                 <div class="work-controls">
                   <button type="button" class="work-prev">← prev</button>
                   <span class="work-count"></span>
@@ -203,8 +224,8 @@ const works: Work[] = [
   function showSlide(slider: HTMLElement, index: number) {
     const slides = Array.from(slider.querySelectorAll<HTMLElement>('.work-slide'));
     slides.forEach((slide, i) => {
-      if (i !== index && !slide.hidden) stopVideos(slide);
-      slide.hidden = i !== index;
+      if (i !== index && slide.classList.contains('is-shown')) stopVideos(slide);
+      slide.classList.toggle('is-shown', i === index);
     });
 
     const current = slides[index];
@@ -328,8 +349,16 @@ const works: Work[] = [
       visibility: hidden;
     }
 
+    /* Every panel stretches to that shared height and its pager takes the extra,
+       so every job's photos spread the same way */
+    .work-panel,
     .work-item .work-panel:not(.is-open) {
-      display: block;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .work-slider {
+      flex: 1 0 auto;
     }
   }
 
@@ -381,11 +410,8 @@ const works: Work[] = [
     width: min(100%, var(--ig-max, 100%));
   }
 
-  .work-ig-item[hidden] {
-    display: none;
-  }
 
-  .work-ig iframe {
+  .work-ig-item iframe {
     display: block;
     width: 100%;
     height: calc(max(150px, 300px - 40cqw) + 100cqw * 2 / 3);
@@ -396,11 +422,45 @@ const works: Work[] = [
   .work-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    --grid-gap: 12px;
+    gap: var(--grid-gap);
   }
 
-  .work-grid[hidden] {
-    display: none;
+  /* Pager: every page sits in the same grid cell, so the pager is as tall as its
+     tallest page and paging never moves the controls or the text below. Only the
+     current page (.is-shown) is visible; pages are hidden with a class, not
+     [hidden] (Tailwind's [hidden] can't be undone), so they keep their space. */
+  .work-slider {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .work-slider > .work-slide {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  /* Photo pages fill the pager's height, with the rows spread evenly down it
+     instead of bunched at the top */
+  .work-slider > .work-grid {
+    align-self: stretch;
+    align-content: space-evenly;
+    /* Same padding as the row gap: the gaps above, between and below the rows come
+       out equal, and never drop below the gap when space is tight */
+    padding-block: var(--grid-gap);
+  }
+
+  /* A playlist player is shorter than the pager: centre it, like the spread photos */
+  .work-slider > .work-playlist {
+    align-self: center;
+  }
+
+  .work-slider > .work-slide:not(.is-shown) {
+    visibility: hidden;
+  }
+
+  .work-slider > .work-controls {
+    grid-area: 2 / 1;
   }
 
   .work-frame {
@@ -529,19 +589,17 @@ const works: Work[] = [
       padding: 0;
     }
 
-    /* Media shrinks to fit when space is tight, never grows past 16:9 */
+    /* The pager takes whatever height the text below leaves, on every page.
+       Photo rows shrink to fit when that is tight, never grow past 16:9. */
     .work-slider {
-      display: flex;
-      flex-direction: column;
-      flex: 0 1 auto;
+      flex: 1 1 0;
       min-height: 0;
+      container-type: size;
     }
 
     .work-grid {
-      flex: 0 1 auto;
-      min-height: 0;
       grid-template-rows: repeat(2, minmax(0, auto));
-      gap: calc(20 * var(--u));
+      --grid-gap: calc(20 * var(--u));
     }
 
     .work-cell {
@@ -560,10 +618,21 @@ const works: Work[] = [
 
     .work-info { margin-top: 0; }
 
-    /* Widest embed that still fits the label stack: stack height minus
-       ~140px for controls + text, minus the ~150px header, times 3/2 */
-    .work-ig {
-      --ig-max: calc((199 * var(--rows) * var(--u) - 290px) * 3 / 2);
+    /* Embeds are the widest that fit the pager's height (so a longer text block
+       can't push the controls into them); ~45px of the pager goes to the controls.
+       Instagram embed height is max(150px, 300px - 0.4w) + 2/3 w. */
+    .work-ig-item {
+      --ig-h: calc(100cqh - 45px);
+      --ig-max: min(calc((var(--ig-h) - 150px) * 3 / 2), calc((var(--ig-h) - 300px) * 15 / 4));
+    }
+
+    .work-playlist {
+      width: min(100%, calc((100cqh - 45px) * 16 / 9));
+    }
+
+    .work-playlist .work-frame {
+      height: auto;
+      aspect-ratio: 16 / 9;
     }
   }
 </style>
