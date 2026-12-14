@@ -54,6 +54,19 @@ const services = [
     color: rgb(255 255 255 / 0.9);
   }
 
+  /* Phone: full-width bands, every other one in the deeper orange, so the four services
+     read apart */
+  @media (max-width: 1023px) {
+    .service-grid {
+      gap: 0;
+      margin-inline: calc(-1 * var(--gutter));
+    }
+
+    .service-card { padding: 24px var(--gutter); }
+
+    .service-card:nth-child(odd) { background-color: var(--color-deep-orange); }
+  }
+
   /* Desktop: 2 × 2 grid of 770 × 179 cards; the right column starts where the About text does */
   @media (min-width: 1024px) {
     .service-grid {
