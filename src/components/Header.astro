@@ -1,10 +1,11 @@
 ---
 import Reel from './Reel.astro';
 ---
-<header class="hero pt-6 pb-0">
+<!-- relative + z-[1] on the children: they sit above Reel's background video -->
+<header class="hero relative pt-6 pb-0">
 
   <!-- Name + tagline -->
-  <div class="hero-intro flex flex-col items-center pt-4">
+  <div class="hero-intro relative z-[1] flex flex-col items-center pt-4">
     <!-- lg:w-min: the column is as wide as the name; the tagline wraps under it -->
     <div class="text-center lg:text-left lg:w-min">
       <a href="/" class="block text-white no-underline">
@@ -18,12 +19,11 @@ import Reel from './Reel.astro';
     </div>
   </div>
 
-  <!-- Mobile: full width orange bar, whole thing is the button -->
-  <div class="lg:hidden mt-4">
+  <!-- Mobile: full width bar over the video, whole thing is the button -->
+  <div class="relative z-[1] lg:hidden mt-4">
     <button id="hamburger"
       aria-label="Open menu"
-      class="flex items-center justify-center h-[45px] w-full cursor-pointer"
-      style="background-color: var(--color-deep-orange);">
+      class="flex items-center justify-center h-[45px] w-full cursor-pointer">
       <div class="flex flex-col gap-[5px]">
         <span class="block w-6 h-[1.5px] bg-white"></span>
         <span class="block w-6 h-[1.5px] bg-white"></span>
@@ -35,7 +35,7 @@ import Reel from './Reel.astro';
   <Reel />
 
   <!-- Desktop nav only -->
-  <nav class="hero-nav hidden lg:flex flex-col items-center">
+  <nav class="hero-nav relative z-[1] hidden lg:flex flex-col items-center">
     <a href="#pastwork" data-nav="pastwork" class="nav-link">Past Work</a>
     <a href="#about" data-nav="about" class="nav-link">About Me</a>
     <a href="#service" data-nav="service" class="nav-link">Service</a>
@@ -116,9 +116,18 @@ import Reel from './Reel.astro';
     color: #001924;
   }
 
-  /* Phone: same orange hero and cream bold name as desktop, stacked */
+  /* Phone: cream bold name as desktop, stacked, one screen tall so the video has room.
+     Navy shows where a project has no video */
   .hero {
-    background-color: var(--color-orange);
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    background-color: var(--color-bg);
+  }
+
+  .hero-intro,
+  .hero-nav {
+    text-shadow: 0 0 4px rgb(0 0 0 / 0.55), 0 1px 14px rgb(0 0 0 / 0.7);
   }
 
   .hero-name {
@@ -127,9 +136,9 @@ import Reel from './Reel.astro';
     color: var(--color-cream);
   }
 
-  /* Desktop: name | carousel | nav, on orange, one screen tall.
+  /* Desktop: name | project picker | nav, one screen tall.
      Both side columns are the same width (just fits the name: 56 padding + ~379 for
-     "Charlie" at 64 with 0.35em tracking), so the carousel sits dead centre. */
+     "Charlie" at 64 with 0.35em tracking), so the picker is centred left to right. */
   @media (min-width: 1024px) {
     .hero {
       --side: calc(440 * var(--u));
@@ -139,7 +148,6 @@ import Reel from './Reel.astro';
       align-items: center;
       min-height: 100svh;
       padding: 0;
-      background-color: var(--color-orange);
     }
 
     .hero-intro {

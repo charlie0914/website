@@ -1,292 +1,201 @@
 ---
-type Media =
-  | { type: 'youtube'; id: string }
-  | { type: 'image'; src: string; caption?: string }; // no caption: photo shows without text under it
+// Past Work carousel, one job at a time. The job arrows step between jobs; the frame, its
+// swipe and the thumbnail gallery only ever show the current job's screenshots.
+// It runs on its own: the hero picker doesn't move it, only its "View project" link does.
+// A job with `reel` set (none right now): its first still plays that Vimeo video in place when clicked.
+import { jobs, TBD } from '../data/jobs';
 
-type Work = {
-  company: string;
-  role: string;
-  myRole: string[];
-  about: string[];
-  links: { label: string; href: string }[];
-  media: Media[];
-  instagram?: string[]; // Instagram handles, shown as live profile embeds
-  playlists?: { id: string; title: string }[]; // YouTube playlists (the list= id), one player per page
-  placeholder?: boolean; // listed but not clickable, no detail panel
-};
-
-const youtube = (...ids: string[]): Media[] => ids.map(id => ({ type: 'youtube', id }));
-
-// Media is shown as a 2x2 grid, paged with prev / next
-const PER_PAGE = 4;
-const pages = (media: Media[]) =>
-  Array.from({ length: Math.ceil(media.length / PER_PAGE) }, (_, p) => media.slice(p * PER_PAGE, (p + 1) * PER_PAGE));
-
-// One pager per job: each Instagram embed and each YouTube playlist gets a page of
-// its own, then the 2x2 media pages
-type Slide =
-  | { kind: 'ig'; handle: string }
-  | { kind: 'playlist'; id: string; title: string }
-  | { kind: 'grid'; items: Media[]; page: number };
-const slidesFor = (work: Work): Slide[] => [
-  ...(work.instagram ?? []).map((handle): Slide => ({ kind: 'ig', handle })),
-  ...(work.playlists ?? []).map(({ id, title }): Slide => ({ kind: 'playlist', id, title })),
-  ...pages(work.media).map((items, page): Slide => ({ kind: 'grid', items, page })),
-];
-
-// Order and labels follow the Past Work list in Figma
-const works: Work[] = [
-  {
-    company: 'Designuniversity.tw',
-    role: 'Videographer',
-    myRole: ['Social media reels editor, Online course editor, Event videographer'],
-    about: [],
-    links: [{ label: 'Online Courses', href: 'https://teachs.design-uv.com/' }],
-    media: [
-      { type: 'image', src: '/images/hero/full/du-1.jpg' },
-      { type: 'image', src: '/images/hero/full/du-6.jpg' },
-      { type: 'image', src: '/images/hero/full/du-3.jpg' },
-      { type: 'image', src: '/images/hero/full/du-4.jpg' },
-      { type: 'image', src: '/images/hero/full/du-5.jpg' },
-      { type: 'image', src: '/images/hero/full/du-2.jpg' },
-      { type: 'image', src: '/images/hero/full/du-7.jpg' },
-      { type: 'image', src: '/images/hero/full/du-8.jpg' },
-    ],
-    instagram: ['designuniversity.tw'],
-  },
-  {
-    company: 'NTU Language Training & Testing Center',
-    role: 'Videographer',
-    myRole: ['Online bilingual course video production'],
-    about: [],
-    links: [{ label: 'Link', href: 'https://www.lttc.ntu.edu.tw/' }],
-    media: [
-      { type: 'image', src: '/images/lttc/eng1.jpg', caption: 'Online course - English' },
-      { type: 'image', src: '/images/lttc/eng2.jpg', caption: 'Online course - English (Green screen demo)' },
-      { type: 'image', src: '/images/lttc/jp1.jpg', caption: 'Online course - Japanese' },
-      { type: 'image', src: '/images/lttc/jp2.jpg', caption: 'Online course - Japanese' },
-    ],
-  },
-  {
-    company: 'Miluku Inc',
-    role: '3D Artist',
-    myRole: ['Early environment, Prototype scene, 3D object, Animation in Blender and Unity'],
-    about: [],
-    links: [{ label: 'Steam Link', href: 'https://store.steampowered.com/app/3050530/_/' }],
-    media: [
-      { type: 'image', src: '/images/game/6.png', caption: 'Shokudo Underworld - Early Prototype' },
-      { type: 'image', src: '/images/game/4.jpg', caption: 'Shokudo Underworld - Early Prototype' },
-      { type: 'image', src: '/images/game/e3.jpg', caption: 'Shokudo Underworld - Early Prototype' },
-      { type: 'image', src: '/images/game/e4.jpg', caption: 'Shokudo Underworld - Early Prototype' },
-      { type: 'image', src: '/images/game/1.png', caption: 'Shokudo Underworld - Retail Version' },
-      { type: 'image', src: '/images/game/2.png', caption: 'Shokudo Underworld - Retail Version' },
-      { type: 'image', src: '/images/game/3.png', caption: 'Shokudo Underworld - Retail Version' },
-      { type: 'image', src: '/images/game/5.png', caption: 'Shokudo Underworld - Retail Version' },
-    ],
-  },
-  {
-    company: 'LikeMikeSports',
-    role: 'Videographer',
-    myRole: ['Videographer and Editor'],
-    about: [],
-    links: [
-      { label: 'YouTube', href: 'https://www.youtube.com/@LIKEMIKESports/featured' },
-      { label: 'Street Ball Series', href: 'https://youtube.com/playlist?list=PLHTtWI_0R1nbVeWKhpjms46I0g8yQWEQa&si=s3Ppip7m0JzV611o' },
-      { label: 'Game Highlights', href: 'https://youtube.com/playlist?list=PLHTtWI_0R1nYWUlOgIBWVoSeMNlqK8eKU&si=7PIvP0_Y3MUZZGMu' },
-    ],
-    media: youtube(
-      'b0z_uD61Rn8', 'eX0wRghIYIM', 'I1-hXbC2F7E', 'ZI9D_CpvrJ4', '1xZ6_IbpGVU', 'qeQ4WvF1hvw',
-      'gZd9aCjZG-0', 'vMgK9QaqHPQ', '3BSDrZCB4uk', 'Buvoc8Wlatk', 'DoCIgwht3BI', 'wfMrQtXg9cU',
-    ),
-  },
-  {
-    company: 'Taipei East Gate Presbyterian Church',
-    role: 'Animation Editor',
-    placeholder: true,
-    myRole: ['2D animation editor'],
-    about: [],
-    links: [{ label: 'Link', href: 'https://www.eastgate.org.tw/' }],
-    media: [],
-  },
-];
-
-const slides = works.map(slidesFor);
+const full = (shot: string) => `/images/hero/full/${shot}.jpg`;
+const thumb = (shot: string) => `/images/hero/thumb/${shot}.jpg`;
 ---
 
 <section id="pastwork" class="pastwork">
   <h2 class="display-title pastwork-title">Past Work</h2>
 
-  <div class="work-list" style={`--rows: ${works.length}`}>
-    {works.map((work, i) => (
-      <div class:list={['work-item', { 'is-active': i === 0, 'work-item--placeholder': work.placeholder }]}>
-        {work.placeholder ? (
-          <div
-            class:list={['work-tab', 'work-tab--placeholder', i % 2 ? 'work-tab--navy' : 'work-tab--deep']}
-            style={`--row: ${i + 1}`}>
-            <span class="work-company">{work.company}</span>
-            <span class="work-role">{work.role}</span>
-          </div>
-        ) : (<>
-        <!-- Phone: one job at a time, arrows either side of the label -->
-        <div class="work-head">
-          <button type="button" class="work-arrow" data-step="-1" aria-label="Previous job">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <button
-            type="button"
-            class:list={['work-tab', i % 2 ? 'work-tab--navy' : 'work-tab--deep']}
-            style={`--row: ${i + 1}`}
-            aria-expanded={i === 0 ? 'true' : 'false'}
-            aria-controls={`work-panel-${i}`}>
-            <span class="work-company">{work.company}</span>
-            <span class="work-role">{work.role}</span>
-          </button>
-          <button type="button" class="work-arrow" data-step="1" aria-label="Next job">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
-        </div>
+  <div class="work-carousel" data-carousel aria-roledescription="carousel" aria-label="Past work">
 
-        <div id={`work-panel-${i}`} class:list={['work-panel', { 'is-open': i === 0 }]}>
-
-          <!-- Media, one page at a time: each Instagram profile embed (header + latest
-               posts) and each YouTube playlist player on its own page, then photos /
-               videos as a 2x2 grid per page -->
-          {slides[i].length > 0 && (
-            <div class="work-slider" data-slider>
-              {slides[i].map((slide, s) => slide.kind === 'ig' ? (
-                <div class:list={['work-slide', 'work-ig-item', { 'is-shown': s === 0 }]}>
-                  <iframe
-                    data-src={`https://www.instagram.com/${slide.handle}/embed/`}
-                    title={`@${slide.handle} on Instagram`}></iframe>
-                </div>
-              ) : slide.kind === 'playlist' ? (
-                <div class:list={['work-slide', 'work-playlist', { 'is-shown': s === 0 }]}>
-                  <div class="work-frame">
-                    <iframe
-                      data-src={`https://www.youtube.com/embed/videoseries?list=${slide.id}`}
-                      title={`${work.company}: ${slide.title} (YouTube playlist)`}
-                      allow="fullscreen" allowfullscreen></iframe>
+    <!-- One swipeable track per job; only the current job's track is shown -->
+    {jobs.map((job, j) => (
+      <div class="reel-job" data-job={j} hidden={j !== 0}>
+        <div class="reel-track" tabindex="0" aria-label={`${job.title} screenshots`}>
+          {job.shots.map((shot, n) => (
+            <div class="reel-slide" role="group" aria-roledescription="slide"
+              aria-label={`${n + 1} of ${job.shots.length}`}>
+              <div class="reel-frame">
+                {job.reel && n === 0 ? (
+                  <button type="button" class="reel-poster" data-vimeo={job.reel} aria-label={`Play ${job.title}`}>
+                    <img src={full(shot)} alt="" />
+                    <span class="reel-play" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+                    </span>
+                  </button>
+                ) : shot === TBD ? (
+                  <div class="reel-tbd" role="img" aria-label={`${job.title} — screenshot coming soon`}>
+                    <span class="reel-tbd-title">{job.title}</span>
+                    <span class="reel-tbd-note">Screenshot coming soon</span>
                   </div>
-                </div>
-              ) : (
-                <div class:list={['work-slide', 'work-grid', { 'is-shown': s === 0 }]}>
-                  {slide.items.map((m, j) => (
-                    <figure class="work-cell">
-                      <div class="work-frame">
-                        {m.type === 'youtube'
-                          ? <iframe data-src={`https://www.youtube.com/embed/${m.id}`} title={`${work.company} video ${slide.page * PER_PAGE + j + 1}`} allow="fullscreen" allowfullscreen></iframe>
-                          : <img src={m.src} alt={m.caption ?? `${work.company} photo ${slide.page * PER_PAGE + j + 1}`} loading="lazy" />}
-                      </div>
-                      {m.type === 'image' && m.caption && <figcaption class="work-caption">{m.caption}</figcaption>}
-                    </figure>
-                  ))}
-                </div>
-              ))}
-              {slides[i].length > 1 && (
-                <div class="work-controls">
-                  <button type="button" class="work-prev">← prev</button>
-                  <span class="work-count"></span>
-                  <button type="button" class="work-next">next →</button>
-                </div>
-              )}
+                ) : (
+                  <img src={full(shot)} alt={`${job.title} — screenshot ${n + 1}`} loading="lazy" />
+                )}
+              </div>
             </div>
-          )}
-
-          <!-- Info -->
-          <div class="work-info">
-            <p class="work-title">{work.company} — {work.role}</p>
-            {work.myRole.length > 0 && (
-              <p>{work.myRole.map((line, j) => <>{j > 0 && <br />}{line}</>)}</p>
-            )}
-            {work.about.map(p => <p>{p}</p>)}
-            {work.links.length > 0 && (
-              <p class="work-links">
-                {work.links.map(link => <a href={link.href} target="_blank" rel="noopener">{link.label}</a>)}
-              </p>
-            )}
-          </div>
+          ))}
         </div>
+
+        <!-- Picture arrows on the frame: step through this job's screenshots -->
+        {job.shots.length > 1 && (<>
+          <button type="button" class="reel-shot reel-shot--prev" data-shot="-1" aria-label="Previous picture" disabled>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="reel-shot reel-shot--next" data-shot="1" aria-label="Next picture">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
         </>)}
       </div>
     ))}
+
+    <div class="reel-bar">
+      <button type="button" class="reel-arrow" data-step="-1" aria-label="Previous job">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+
+      <div class="reel-captions" aria-live="polite">
+        {jobs.map((job, j) => (
+          <div class:list={['reel-caption', { 'is-shown': j === 0 }]}>
+            <p class="reel-label">
+              {job.title}
+              {job.shots.length > 1 && <span class="reel-count">1 / {job.shots.length}</span>}
+            </p>
+            <p class="reel-sub">{job.sub}</p>
+            <p class="reel-links">
+              {job.links.map(link => <a href={link.href} target="_blank" rel="noopener">{link.label}</a>)}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <button type="button" class="reel-arrow" data-step="1" aria-label="Next job">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <!-- Gallery: the current job's screenshots only. A one-shot job keeps the space, so nothing jumps. -->
+    <div class="reel-galleries">
+      {jobs.map((job, j) => (
+        <div class:list={['reel-thumbs', { 'reel-thumbs--empty': job.shots.length < 2 }]} data-job={j} hidden={j !== 0}>
+          {job.shots.map((shot, n) => (
+            <button type="button" class="reel-thumb"
+              aria-label={`${job.title} — screenshot ${n + 1}`}
+              aria-current={n === 0 ? 'true' : undefined}>
+              {shot === TBD
+                ? <span class="reel-thumb-tbd" aria-hidden="true"></span>
+                : <img src={thumb(shot)} alt="" loading="lazy" />}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
   </div>
 </section>
 
 <script>
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('button.work-tab'));
-  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')!)!);
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(root => {
+    const jobs = Array.from(root.querySelectorAll<HTMLElement>('.reel-job'));
+    const captions = Array.from(root.querySelectorAll<HTMLElement>('.reel-caption'));
+    const galleries = Array.from(root.querySelectorAll<HTMLElement>('.reel-thumbs'));
+    const shot = jobs.map(() => 0); // current screenshot per job
+    let job = 0;
 
-  // Hidden iframes keep playing, so unload them and reload on show
-  function stopVideos(root: HTMLElement) {
-    root.querySelectorAll('iframe[src]').forEach(frame => frame.removeAttribute('src'));
-  }
+    // Leaving the reel stops it and puts its still back
+    function stop(el: HTMLElement) {
+      el.querySelectorAll('.reel-frame iframe').forEach(frame => frame.remove());
+      el.querySelectorAll<HTMLElement>('.reel-poster').forEach(poster => (poster.hidden = false));
+    }
 
-  function showSlide(slider: HTMLElement, index: number) {
-    const slides = Array.from(slider.querySelectorAll<HTMLElement>('.work-slide'));
-    slides.forEach((slide, i) => {
-      if (i !== index && slide.classList.contains('is-shown')) stopVideos(slide);
-      slide.classList.toggle('is-shown', i === index);
+    // Within a job: which screenshot is showing → counter, thumbnail, neighbours preloaded
+    function setShot(j: number, n: number) {
+      const slides = jobs[j].querySelectorAll<HTMLElement>('.reel-slide');
+      slides.forEach((slide, i) => { if (i !== n) stop(slide); });
+      [n - 1, n + 1].forEach(i => slides[i]?.querySelector('img')?.setAttribute('loading', 'eager'));
+
+      shot[j] = n;
+      const prev = jobs[j].querySelector<HTMLButtonElement>('.reel-shot--prev');
+      const next = jobs[j].querySelector<HTMLButtonElement>('.reel-shot--next');
+      if (prev) prev.disabled = n === 0;
+      if (next) next.disabled = n === slides.length - 1;
+
+      const count = captions[j].querySelector('.reel-count');
+      if (count) count.textContent = `${n + 1} / ${slides.length}`;
+
+      const strip = galleries[j];
+      const thumbs = strip.querySelectorAll<HTMLElement>('.reel-thumb');
+      thumbs.forEach((t, i) => t.toggleAttribute('aria-current', i === n));
+      const t = thumbs[n];
+      if (t && strip.scrollWidth > strip.clientWidth) {
+        strip.scrollTo({ left: t.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
+      }
+    }
+
+    function showJob(j: number) {
+      j = (j + jobs.length) % jobs.length;
+      stop(jobs[job]);
+      job = j;
+      [jobs, galleries].forEach(set => set.forEach((el, i) => (el.hidden = i !== j)));
+      captions.forEach((el, i) => el.classList.toggle('is-shown', i === j));
+
+      // Every job opens on its first screenshot
+      const track = jobs[j].querySelector<HTMLElement>('.reel-track')!;
+      track.scrollLeft = 0;
+      galleries[j].scrollLeft = 0;
+      setShot(j, 0);
+    }
+
+    jobs.forEach((el, j) => {
+      const track = el.querySelector<HTMLElement>('.reel-track')!;
+      const slides = Array.from(track.querySelectorAll<HTMLElement>('.reel-slide'));
+
+      // Native swipe / trackpad / keys within the job; the slide mostly in view is current
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && j === job) setShot(j, slides.indexOf(entry.target as HTMLElement));
+        });
+      }, { root: track, threshold: 0.6 });
+      slides.forEach(slide => observer.observe(slide));
+
+      const goTo = (n: number) => track.scrollTo({ left: slides[n].offsetLeft, behavior: 'smooth' });
+      galleries[j].querySelectorAll<HTMLButtonElement>('.reel-thumb').forEach((t, n) =>
+        t.addEventListener('click', () => goTo(n)));
+      el.querySelectorAll<HTMLButtonElement>('.reel-shot').forEach(arrow =>
+        arrow.addEventListener('click', () => {
+          const n = shot[j] + Number(arrow.dataset.shot);
+          if (n >= 0 && n < slides.length) goTo(n);
+        }));
     });
 
-    const current = slides[index];
-    current.querySelectorAll<HTMLIFrameElement>('iframe[data-src]:not([src])').forEach(frame => {
-      frame.src = frame.dataset.src!;
+    root.querySelectorAll<HTMLButtonElement>('.reel-arrow').forEach(arrow =>
+      arrow.addEventListener('click', () => showJob(job + Number(arrow.dataset.step))));
+
+    // The hero's "View project" link opens that job here (the link itself scrolls)
+    window.addEventListener('pastwork:select', event => showJob((event as CustomEvent<number>).detail));
+
+    // Showreel still → Vimeo player, only once clicked
+    root.querySelectorAll<HTMLButtonElement>('.reel-poster').forEach(poster => {
+      poster.addEventListener('click', () => {
+        const frame = document.createElement('iframe');
+        frame.src = `https://player.vimeo.com/video/${poster.dataset.vimeo}?autoplay=1&badge=0&app_id=58479`;
+        frame.title = poster.getAttribute('aria-label') ?? 'Showreel';
+        frame.allow = 'autoplay; fullscreen';
+        frame.allowFullscreen = true;
+        poster.hidden = true;
+        poster.after(frame);
+      });
     });
-
-    slider.dataset.index = String(index);
-    const count = slider.querySelector('.work-count');
-    if (count) count.textContent = `${index + 1} / ${slides.length}`;
-    const prev = slider.querySelector<HTMLButtonElement>('.work-prev');
-    const next = slider.querySelector<HTMLButtonElement>('.work-next');
-    if (prev) prev.disabled = index === 0;
-    if (next) next.disabled = index === slides.length - 1;
-  }
-
-  function select(index: number) {
-    tabs.forEach((tab, i) => {
-      tab.setAttribute('aria-expanded', String(i === index));
-      tab.closest('.work-item')!.classList.toggle('is-active', i === index);
-    });
-    panels.forEach((panel, i) => {
-      if (i !== index && panel.classList.contains('is-open')) stopVideos(panel);
-      panel.classList.toggle('is-open', i === index);
-    });
-
-    const slider = panels[index].querySelector<HTMLElement>('[data-slider]');
-    if (slider) showSlide(slider, Number(slider.dataset.index ?? 0));
-  }
-
-  tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
-
-  // Hero carousel "View project" links name a company; open that job
-  window.addEventListener('pastwork:select', event => {
-    const company = (event as CustomEvent<string>).detail;
-    const index = tabs.findIndex(tab => tab.querySelector('.work-company')?.textContent === company);
-    if (index >= 0) select(index);
   });
-
-  // Phone arrows: step through the jobs, wrapping around at either end
-  document.querySelectorAll<HTMLButtonElement>('.work-arrow').forEach(arrow => {
-    arrow.addEventListener('click', () => {
-      const current = tabs.findIndex(tab => tab.getAttribute('aria-expanded') === 'true');
-      const step = Number(arrow.dataset.step);
-      select((current + step + tabs.length) % tabs.length);
-    });
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-slider]').forEach(slider => {
-    const total = slider.querySelectorAll('.work-slide').length;
-    const at = () => Number(slider.dataset.index ?? 0);
-    slider.querySelector('.work-prev')?.addEventListener('click', () => showSlide(slider, Math.max(at() - 1, 0)));
-    slider.querySelector('.work-next')?.addEventListener('click', () => showSlide(slider, Math.min(at() + 1, total - 1)));
-  });
-
-  select(0);
 </script>
 
 <style>
   .pastwork {
-    padding-top: var(--section-y);
+    padding-block: var(--section-y);
     background-color: var(--color-orange);
   }
 
@@ -295,344 +204,306 @@ const slides = works.map(slidesFor);
     margin-bottom: var(--stack);
   }
 
-  /* List rows: label text starts on the gutter, under the title */
-  .work-tab {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: 100%;
-    padding: 24px var(--gutter);
-    text-align: left;
-    font-size: var(--fs-label);
-    line-height: normal;
-    letter-spacing: 0.1em;
-    color: rgba(255, 255, 255, 0.7);
-    cursor: pointer;
-    transition: color 0.2s ease, box-shadow 0.2s ease;
+  .work-carousel { margin-inline: 16px; }
+
+  .reel-job[hidden],
+  .reel-thumbs[hidden],
+  .reel-poster[hidden] { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reel-job:not([hidden]) { animation: reel-in 0.35s ease; }
   }
 
-  .work-tab--deep { background-color: var(--color-deep-orange); }
-  .work-tab--navy { background-color: var(--color-bg); }
-
-  button.work-tab:hover,
-  .work-tab[aria-expanded='true'] {
-    color: #ffffff;
+  @keyframes reel-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
-  .work-tab--placeholder {
-    cursor: default;
-  }
+  .reel-job { position: relative; }
 
-  /* Phone: only the selected job shows, client + role centred between two arrows.
-     Every job sits in the same grid cell (the others just invisible), so the section
-     is always as tall as the tallest job and nothing below shifts when switching. */
-  @media (max-width: 1023px) {
-    /* Two shared rows (label bar, panel): every job's bar is as tall as the tallest
-       label and every panel as tall as the tallest panel */
-    .work-list {
-      display: grid;
-      grid-template-rows: auto auto;
-    }
-
-    .work-item {
-      display: grid;
-      grid-template-rows: subgrid;
-      grid-column: 1;
-      grid-row: 1 / span 2;
-    }
-
-    .work-item--placeholder {
-      display: none;
-    }
-
-    .work-item:not(.is-active) {
-      visibility: hidden;
-    }
-
-    /* Every panel stretches to that shared height and its pager takes the extra,
-       so every job's photos spread the same way */
-    .work-panel,
-    .work-item .work-panel:not(.is-open) {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .work-slider {
-      flex: 1 0 auto;
-    }
-  }
-
-  .work-head {
-    display: flex;
-    align-items: stretch;
-    background-color: var(--color-deep-orange); /* one colour for every job on phones */
-  }
-
-  .work-head .work-tab {
-    flex: 1;
-    min-width: 0;
-    align-items: center;
-    justify-content: center;
-    padding-inline: 8px;
-    text-align: center;
-    background-color: transparent;
-  }
-
-  .work-arrow {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: calc(var(--gutter) + 24px);
-    color: #ffffff;
-    cursor: pointer;
-    transition: opacity 0.2s ease;
-  }
-
-  .work-arrow:hover { opacity: 0.7; }
-
-  /* Detail panel */
-  .work-panel {
-    padding: 24px var(--gutter);
-  }
-
-  /* Closed panels are hidden with a class, not [hidden]: Tailwind hides [hidden] with
-     a layered !important that no rule here could undo for the phone layout */
-  .work-panel:not(.is-open) {
-    display: none;
-  }
-
-  /* One profile at a time, as wide as the panel allows (--ig-max caps it on desktop).
-     Profile embed = header + two rows of three square posts, so its height
-     follows its own width. The header wraps taller as the embed narrows. */
-  .work-ig-item {
-    container-type: inline-size;
-    width: min(100%, var(--ig-max, 100%));
-  }
-
-
-  .work-ig-item iframe {
-    display: block;
-    width: 100%;
-    height: calc(max(150px, 300px - 40cqw) + 100cqw * 2 / 3);
-    border-radius: 12px;
-    background-color: #ffffff;
-  }
-
-  .work-grid {
+  /* Picture arrows: round buttons over the left / right edge of the frame */
+  .reel-shot {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    --grid-gap: 12px;
-    gap: var(--grid-gap);
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    /* Deep orange (--color-deep-orange, #a54a00) at 60%, frosted so it still reads on bright shots */
+    background-color: rgb(165 74 0 / 0.6);
+    color: #ffffff;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
   }
 
-  /* Pager: every page sits in the same grid cell, so the pager is as tall as its
-     tallest page and paging never moves the controls or the text below. Only the
-     current page (.is-shown) is visible; pages are hidden with a class, not
-     [hidden] (Tailwind's [hidden] can't be undone), so they keep their space. */
-  .work-slider {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+  .reel-shot--prev { left: 10px; }
+  .reel-shot--next { right: 10px; }
+
+  .reel-shot:hover {
+    background-color: var(--color-cream);
+    color: var(--color-deep-orange);
   }
 
-  .work-slider > .work-slide {
-    grid-area: 1 / 1;
-    align-self: start;
+  /* At either end the arrow fades out rather than leaving a dead button */
+  .reel-shot:disabled {
+    opacity: 0;
+    pointer-events: none;
   }
 
-  /* Photo pages fill the pager's height, with the rows spread evenly down it
-     instead of bunched at the top */
-  .work-slider > .work-grid {
-    align-self: stretch;
-    align-content: space-evenly;
-    /* Same padding as the row gap: the gaps above, between and below the rows come
-       out equal, and never drop below the gap when space is tight */
-    padding-block: var(--grid-gap);
+  .reel-track {
+    position: relative; /* slides' offsetLeft is measured from here */
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
 
-  /* A playlist player is shorter than the pager: centre it, like the spread photos */
-  .work-slider > .work-playlist {
-    align-self: center;
+  .reel-track::-webkit-scrollbar,
+  .reel-thumbs::-webkit-scrollbar { display: none; }
+
+  .reel-track:focus-visible {
+    outline: 2px solid var(--color-cream);
+    outline-offset: 4px;
+    border-radius: 16px;
   }
 
-  .work-slider > .work-slide:not(.is-shown) {
-    visibility: hidden;
+  .reel-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
   }
 
-  .work-slider > .work-controls {
-    grid-area: 2 / 1;
-  }
-
-  .work-frame {
+  .reel-frame {
+    position: relative;
     aspect-ratio: 16 / 9;
-    border: 1px solid #ffffff;
-    border-radius: 12px;
     overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 14px;
+    background-color: var(--color-bg);
   }
 
-  .work-frame iframe,
-  .work-frame img {
+  .reel-frame img,
+  .reel-poster {
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  .work-frame img {
-    object-fit: cover;
+  /* The Vimeo player is created by script when the reel is played, so Astro's scoped
+     styles can't reach it — :global() lets this rule apply. It fills the whole frame. */
+  .reel-frame :global(iframe) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
   }
 
-  .work-caption {
-    margin-top: 6px;
-    font-size: var(--fs-small);
-    letter-spacing: 0.1em;
-    color: rgba(255, 255, 255, 0.85);
+  .reel-frame img { object-fit: cover; }
+
+  .reel-poster {
+    position: relative;
+    cursor: pointer;
   }
 
-  .work-controls {
+  /* Placeholder frame for screenshots that aren't ready yet */
+  .reel-tbd {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    margin-top: 12px;
-    font-size: var(--fs-small);
-    letter-spacing: 0.1em;
+    justify-content: center;
+    gap: 10px;
+    height: 100%;
+    background:
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 0.04) 0 14px, transparent 14px 28px),
+      var(--color-bg);
+    text-align: center;
   }
 
-  .work-controls button {
-    padding: 4px 14px;
-    border: 1px solid rgba(255, 255, 255, 0.7);
-    border-radius: 8px;
+  .reel-tbd-title {
+    font-size: var(--fs-title);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--color-cream);
+  }
+
+  .reel-tbd-note {
+    font-size: var(--fs-small);
+    letter-spacing: 0.1em;
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  .reel-thumb-tbd {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background:
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 0.06) 0 6px, transparent 6px 12px),
+      var(--color-bg);
+  }
+
+  .reel-play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: var(--color-deep-orange);
+    color: #ffffff;
+    transition: transform 0.2s ease;
+  }
+
+  .reel-poster:hover .reel-play { transform: scale(1.08); }
+
+  .reel-bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .reel-arrow {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: #ffffff;
     cursor: pointer;
     transition: opacity 0.2s ease;
   }
 
-  .work-controls button:hover { opacity: 0.7; }
-  .work-controls button:disabled { opacity: 0.3; cursor: not-allowed; }
+  .reel-arrow:hover { opacity: 0.7; }
 
-  .work-info {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 20px;
-    font-size: var(--fs-body);
-    line-height: 1.6;
+  /* Every caption shares one grid cell, the others just invisible, so the gallery never
+     moves when one job's links wrap onto more lines than another's */
+  .reel-captions { display: grid; }
+
+  .reel-caption {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    text-align: center;
   }
 
-  .work-title {
+  .reel-caption.is-shown { visibility: visible; }
+
+  .reel-label {
     font-size: var(--fs-title);
-    line-height: normal;
-    color: var(--color-cream);
+    letter-spacing: 0.1em;
   }
 
-  .work-links {
+  .reel-count {
+    margin-left: 10px;
+    font-size: var(--fs-small);
+    letter-spacing: 0.05em;
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  .reel-sub,
+  .reel-links {
+    margin-top: 4px;
+    font-size: var(--fs-small);
+    letter-spacing: 0.05em;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .reel-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    justify-content: center;
+    gap: 4px 16px;
   }
 
-  .work-links a {
+  .reel-links a {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
 
-  /* Desktop: Figma list on the left, selected item on the right.
-     Label rows have a fixed height so selecting an item never resizes them,
-     and the panel is pinned to exactly the height of the label stack. */
+  /* Gallery strip: 3.5 thumbs on a phone, 5 on desktop; more than that scrolls.
+     Fewer than that sit centred (auto margins, so a scrolling strip is never clipped). */
+  .reel-thumbs {
+    --thumb-gap: 8px;
+    --thumb-n: 3.5;
+    position: relative; /* thumbs' offsetLeft is measured from here */
+    display: flex;
+    gap: var(--thumb-gap);
+    margin-top: 14px;
+    padding: 3px; /* room for the active outline */
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .reel-thumbs--empty { visibility: hidden; }
+
+  .reel-thumb {
+    flex: 0 0 calc((100% - (var(--thumb-n) - 1) * var(--thumb-gap)) / var(--thumb-n));
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 8px;
+    opacity: 0.55;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .reel-thumb:first-child { margin-left: auto; }
+  .reel-thumb:last-child { margin-right: auto; }
+
+  .reel-thumb:hover { opacity: 0.85; }
+
+  .reel-thumb[aria-current] {
+    opacity: 1;
+    outline: 2px solid var(--color-cream);
+  }
+
+  .reel-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
   @media (min-width: 1024px) {
-    .work-list {
-      display: grid;
-      grid-template-columns: calc(715 * var(--u)) 1fr;
-      grid-template-rows: repeat(var(--rows), calc(199 * var(--u)));
+    /* As wide as the old hero's frame allowed, but never so tall that the gallery
+       drops below the fold */
+    .work-carousel {
+      max-width: min(calc(1100 * var(--u)), calc((100svh - 260px) * 16 / 9));
+      margin-inline: auto;
     }
 
-    .work-item,
-    .work-item:not(.is-active),
-    .work-head { display: contents; }
-
-    .work-arrow { display: none; }
-
-    .work-head .work-tab {
-      align-items: stretch;
-      padding: 0 calc(40 * var(--u)) 0 var(--gutter);
-      text-align: left;
+    .reel-shot {
+      width: max(40px, calc(56 * var(--u)));
+      height: max(40px, calc(56 * var(--u)));
     }
 
-    .work-head .work-tab--deep { background-color: var(--color-deep-orange); }
-    .work-head .work-tab--navy { background-color: var(--color-bg); }
+    .reel-shot--prev { left: calc(20 * var(--u)); }
+    .reel-shot--next { right: calc(20 * var(--u)); }
 
-    .work-tab {
-      grid-column: 1;
-      grid-row: var(--row);
-      justify-content: center;
-      gap: calc(10 * var(--u));
-      padding: 0 calc(40 * var(--u)) 0 var(--gutter);
+    .reel-track { gap: calc(40 * var(--u)); }
+
+    .reel-frame {
+      border-color: #ffffff;
+      border-radius: calc(20 * var(--u));
     }
 
-    .work-tab[aria-expanded='true'] {
-      box-shadow: inset calc(12 * var(--u)) 0 0 var(--color-cream);
+    .reel-bar { margin-top: calc(24 * var(--u)); }
+    .reel-label { letter-spacing: normal; }
+
+    .reel-thumbs {
+      --thumb-gap: calc(16 * var(--u));
+      --thumb-n: 5;
+      margin-top: calc(20 * var(--u));
     }
 
-    /* Top edge meets the first label and the panel never runs past the last;
-       text follows straight after the media */
-    .work-panel.is-open {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: calc(20 * var(--u));
-      min-height: 0;
-    }
-
-    .work-panel {
-      grid-column: 2;
-      grid-row: 1 / -1;
-      justify-self: center;
-      width: calc(881 * var(--u));
-      padding: 0;
-    }
-
-    /* The pager takes whatever height the text below leaves, on every page.
-       Photo rows shrink to fit when that is tight, never grow past 16:9. */
-    .work-slider {
-      flex: 1 1 0;
-      min-height: 0;
-      container-type: size;
-    }
-
-    .work-grid {
-      grid-template-rows: repeat(2, minmax(0, auto));
-      --grid-gap: calc(20 * var(--u));
-    }
-
-    .work-cell {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .work-frame {
-      flex: 0 1 auto;
-      min-height: 0;
-      height: calc(242 * var(--u));
-      aspect-ratio: auto;
-      border-radius: calc(16 * var(--u));
-    }
-
-    .work-info { margin-top: 0; }
-
-    /* Embeds are the widest that fit the pager's height (so a longer text block
-       can't push the controls into them); ~45px of the pager goes to the controls.
-       Instagram embed height is max(150px, 300px - 0.4w) + 2/3 w. */
-    .work-ig-item {
-      --ig-h: calc(100cqh - 45px);
-      --ig-max: min(calc((var(--ig-h) - 150px) * 3 / 2), calc((var(--ig-h) - 300px) * 15 / 4));
-    }
-
-    .work-playlist {
-      width: min(100%, calc((100cqh - 45px) * 16 / 9));
-    }
-
-    .work-playlist .work-frame {
-      height: auto;
-      aspect-ratio: 16 / 9;
-    }
+    .reel-thumb { border-radius: calc(10 * var(--u)); }
   }
 </style>
