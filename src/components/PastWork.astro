@@ -402,8 +402,11 @@ const thumb = (shot: string) => `/images/hero/thumb/${shot}.jpg`;
     letter-spacing: 0.1em;
   }
 
+  /* Phone: its own line under the title, for every job. Beside a long title it would
+     break apart ("1" on one line, "/ 8" on the next) */
   .reel-count {
-    margin-left: 10px;
+    display: block;
+    white-space: nowrap;
     font-size: var(--fs-small);
     letter-spacing: 0.05em;
     color: rgb(255 255 255 / 0.7);
@@ -497,6 +500,11 @@ const thumb = (shot: string) => `/images/hero/thumb/${shot}.jpg`;
 
     .reel-bar { margin-top: calc(24 * var(--u)); }
     .reel-label { letter-spacing: normal; }
+
+    .reel-count {
+      display: inline;
+      margin-left: 10px;
+    }
 
     .reel-thumbs {
       --thumb-gap: calc(16 * var(--u));
